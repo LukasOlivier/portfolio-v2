@@ -56,6 +56,15 @@ pnpm dev
 
 Visit `http://localhost:3000` in your browser.
 
+### Playwright smoke tests
+
+Install the Playwright browser once, then run the quick end-to-end checks:
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
 ### Production build
 
 To build the site for production:
