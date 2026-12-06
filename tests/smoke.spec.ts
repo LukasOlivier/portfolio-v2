@@ -8,7 +8,54 @@ test.describe('portfolio smoke checks', () => {
     await expect(page.locator('#about-me')).toBeVisible();
     await expect(page.locator('#skills')).toBeVisible();
     await expect(page.locator('#experience')).toBeVisible();
+    await expect(page.locator('#certificates')).toBeVisible();
     await expect(page.locator('#contact')).toBeVisible();
+  });
+
+  test('certificates are grouped by issuer and link to their PDFs', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const certificateSection = page.locator('#certificates');
+    const issuerGroups = certificateSection.locator(
+      'section[aria-label$=" certificates"]',
+    );
+    await expect(issuerGroups).toHaveCount(5);
+
+    const expectedGroups = [
+      { issuer: 'freeCodeCamp', certificates: 1 },
+      { issuer: 'APIsec University', certificates: 4 },
+      { issuer: 'Snyk', certificates: 7 },
+      { issuer: 'The Linux Foundation', certificates: 4 },
+      { issuer: 'ISC2', certificates: 1 },
+    ];
+
+    for (const { issuer, certificates } of expectedGroups) {
+      const group = certificateSection.getByRole('region', {
+        name: `${issuer} certificates`,
+      });
+
+      await expect(
+        group.getByRole('heading', { name: issuer, exact: true }),
+      ).toBeVisible();
+      await expect(
+        group.getByRole('link', { name: 'View certificate (PDF)' }),
+      ).toHaveCount(certificates);
+    }
+
+    const certificateLink = certificateSection.locator(
+      'a[href="/certificates/OWASP API Security Top 10 - Snyk.pdf"]',
+    );
+    const pdfResponse = await page.request.get(
+      new URL(
+        await certificateLink.getAttribute('href'),
+        page.url(),
+      ).toString(),
+    );
+
+    expect(pdfResponse.ok()).toBe(true);
+    expect(pdfResponse.headers()['content-type']).toContain('application/pdf');
   });
 
   test('homepage navigation opens the main routes', async ({ page }) => {
