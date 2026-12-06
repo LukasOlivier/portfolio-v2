@@ -18,6 +18,7 @@
       <MainAbout />
       <MainSkills />
       <MainExperience />
+      <MainCertificates />
     </div>
   </main>
 </template>
