@@ -30,7 +30,7 @@ This portfolio is built with a strong focus on performance, security, and web st
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 26
 - pnpm (recommended) or any other package manager like npm or yarn
 
 ## Getting Started
